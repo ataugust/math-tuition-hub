@@ -1,80 +1,120 @@
-# Math Tuition Hub
+# Math Tuition Hub 🧮 
 
-A modern, role-based Spring Boot web application designed for a Math Tuition Center. This application allows Teachers to post announcements and assign homework, while Students can view updates, download assignments, and submit their work.
+![Java](https://img.shields.io/badge/Java-17-ED8B00?style=for-the-badge&logo=java&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.2-6DB33F?style=for-the-badge&logo=spring-boot&logoColor=white)
+![Thymeleaf](https://img.shields.io/badge/Thymeleaf-%23005C0F.svg?style=for-the-badge&logo=Thymeleaf&logoColor=white)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 
-## Technology Stack
+A production-ready, highly cohesive **Role-Based Educational Management System** built with Spring Boot. Designed specifically for tuition centers, this platform bridges the gap between educators and students through dynamic class management, targeted announcements, and streamlined homework tracking.
 
-*   **Backend:** Java 17, Spring Boot 3.2.x (WebMVC, JDBC)
-*   **Database:** H2 (In-memory, for development), MySQL (Production-ready)
-*   **Frontend:** Thymeleaf, HTML5, Vanilla JavaScript, Bootstrap 5.3, Bootstrap Icons
-*   **Security:** Raw BCrypt password hashing
-*   **Containerization:** Docker
+---
 
-## Features
+## 🏗️ Architecture & System Design
 
-*   **Role-Based Access:** Distinct Dashboards for `STUDENT` and `TEACHER` roles.
-*   **Announcements:** Teachers can post global announcements.
-*   **Homework Management:** Teachers can upload homework assignments (with images). Students can mark them as "Done".
-*   **Dynamic UI:** Responsive Bootstrap 5 layout with dynamic stats, loading spinners, and modern design.
+The application is engineered as a **Modular Monolith**, utilizing a strict **Model-View-Controller (MVC)** design pattern. It is structured to be easily decoupled into distinct microservices (e.g., User Service, Homework Service, Announcement Service) as the application scales.
 
-## Prerequisites
+### Core Architectural Principles:
+- **Layered Architecture:** Clear separation of concerns among Controllers (Routing), Services (Business Logic), and Repositories (Data Access).
+- **Service-Oriented Design:** Business logic is encapsulated in `@Service` beans, promoting reusability and keeping controllers lightweight.
+- **Stateless-Ready:** Currently utilizes secure `HttpSession` for authentication, but structurally prepared for JWT-based stateless authentication.
+- **Inversion of Control (IoC):** Heavy reliance on Spring's Dependency Injection (`@Autowired`) for loosely coupled components and high testability.
 
-*   Java 17
-*   Maven 3.8+
-*   Docker (Optional, for containerized deployment)
+---
 
-## Setup and Running Locally
+## ✨ Key Features (Recruiter Highlights)
 
-1.  **Clone the repository:**
-    ```bash
-    git clone <repository-url>
-    cd math-tution-hub
-    ```
+### 🔐 Secure Role-Based Access Control (RBAC)
+- **Multi-tenant Design:** Distinct functional flows for `STUDENT` and `TEACHER` roles.
+- **Authentication & Security:** Passwords are cryptographically hashed using **BCrypt** (`jbcrypt`) before persistence, ensuring protection against rainbow-table attacks. 
+- **Route Protection:** Interceptors and controller-level logic strictly enforce authorization rules, preventing unauthorized access to sensitive endpoints.
 
-2.  **Build the project:**
-    ```bash
-    ./mvnw clean package -DskipTests
-    ```
+### 👥 Advanced Class & Group Management
+- **Targeted Communication:** Teachers can dynamically generate "Classes" and enroll specific students.
+- **Data Isolation:** Students securely retrieve only the announcements and assignments mapped directly to their enrolled groups using complex SQL `JOIN` queries.
 
-3.  **Run the application:**
-    ```bash
-    ./mvnw spring-boot:run
-    ```
+### 📝 Comprehensive Assignment Tracking
+- **Multipart File Handling:** Robust handling of image/file uploads for homework assignments using Spring's `MultipartFile`.
+- **Asynchronous Interactions:** Vanilla JavaScript Fetch APIs provide seamless "Mark as Done" functionality without requiring full page reloads.
+- **Algorithmic UI:** Due dates dynamically calculate time-deltas on the server (Thymeleaf `#temporals`) to render warning badges (e.g., "Overdue", "Due Today").
 
-    The application will be accessible at `http://localhost:8080`.
+### 🚀 Modern, Responsive UI/UX
+- **Component-Driven UI:** Frontend utilizes Thymeleaf Fragments for DRY (Don't Repeat Yourself) templating (reusable navbars, footers, meta tags).
+- **Aesthetics:** Built with Bootstrap 5.3 and custom CSS properties to deliver a sleek, mobile-first, and highly professional layout.
 
-    *Note: The application uses an in-memory H2 database by default. Data will be reset on every restart. The schema is automatically initialized via `schema.sql`.*
+---
 
-## Running Tests
+## 🛠️ Technology Stack
 
-To run the JUnit 5 tests covering the services:
+### Backend
+*   **Java 17:** Utilizing modern Java records, switch expressions, and text blocks.
+*   **Spring Boot 3.2.x:** Core framework for MVC, embedded Tomcat server, and auto-configuration.
+*   **Spring JDBC / JdbcTemplate:** For high-performance, raw SQL query execution mapping directly to POJOs via `BeanPropertyRowMapper`.
+*   **JUnit 5 & Mockito:** Comprehensive unit testing suite validating business logic and edge cases.
 
-```bash
-./mvnw test
-```
+### Frontend
+*   **Thymeleaf:** Server-side Java template engine processing HTML5.
+*   **Bootstrap 5.3 & Bootstrap Icons:** For responsive, flexbox-based layouts.
+*   **Vanilla JavaScript (ES6+):** Handling dynamic client-side rendering (e.g., relative timestamps, URL parsing, asynchronous Fetch API requests).
 
-## Cloud Deployment (e.g., Render + Supabase PostgreSQL/MySQL)
+### Database & DevOps
+*   **H2 Database:** In-memory relational database for rapid development. Configured via `schema.sql` for automated schema initialization.
+*   **Docker:** Containerized using a multi-stage `openjdk:17-slim` build, optimizing the image footprint for cloud deployments.
 
-1.  **Database Configuration:**
-    Change the database connection string in `src/main/resources/application.properties` to point to your cloud database (e.g., Supabase PostgreSQL or a managed MySQL database).
-    ```properties
-    spring.datasource.url=jdbc:mysql://<your-db-host>:3306/mathhub
-    spring.datasource.username=<your-db-username>
-    spring.datasource.password=<your-db-password>
-    spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
-    ```
+---
 
-2.  **Docker Deployment (Render):**
-    *   Push your code to GitHub.
-    *   In Render, create a new "Web Service".
-    *   Connect your GitHub repository.
-    *   Choose "Docker" as the runtime.
-    *   Render will automatically build the image using the provided `Dockerfile` and deploy the application. Ensure you configure your environment variables (Database URL, credentials) in the Render dashboard.
+## 🚀 Getting Started
 
-## Folder Structure
+### Prerequisites
+*   Java Development Kit (JDK) 17
+*   Maven 3.8+ (or simply use the provided `./mvnw` wrapper)
+*   Docker (Optional, for containerization)
 
-*   `src/main/java`: Backend controllers, models, repositories, and services.
-*   `src/main/resources/templates`: Thymeleaf HTML views.
-*   `src/main/resources/static`: Static assets (CSS, JS, images).
-*   `src/main/resources/schema.sql`: Database schema initialization.
-*   `uploads/`: Local directory where uploaded homework images are stored.
+### Local Development Setup
+
+1. **Clone the repository:**
+   ```bash
+   git clone <repository-url>
+   cd math-tution-hub
+   ```
+
+2. **Run Unit Tests:**
+   Validate the integrity of the business logic.
+   ```bash
+   ./mvnw test
+   ```
+
+3. **Build the Application:**
+   ```bash
+   ./mvnw clean package -DskipTests
+   ```
+
+4. **Run the Application:**
+   ```bash
+   ./mvnw spring-boot:run
+   ```
+   The application will be successfully deployed at `http://localhost:8080`.
+
+*(Note: The embedded H2 database resets upon server termination. All initial DDL commands are executed automatically via `src/main/resources/schema.sql`.)*
+
+---
+
+## ☁️ Production Deployment Strategy
+
+The application is container-ready. To transition from development (H2) to a production environment (e.g., AWS RDS, Supabase PostgreSQL, or Render PostgreSQL):
+
+1. **Update `application.properties`:**
+   ```properties
+   spring.datasource.url=jdbc:postgresql://<your-db-host>:5432/mathhub
+   spring.datasource.username=${DB_USER}
+   spring.datasource.password=${DB_PASS}
+   spring.datasource.driver-class-name=org.postgresql.Driver
+   ```
+2. **Build and Push the Docker Image:**
+   ```bash
+   docker build -t math-tuition-hub:latest .
+   docker run -p 8080:8080 -e DB_USER=admin -e DB_PASS=secret math-tuition-hub:latest
+   ```
+
+---
+*Built to demonstrate scalable Java architecture, secure coding practices, and full-stack proficiency.*
