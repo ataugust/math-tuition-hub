@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Homeworks - Math Tuition Hub')}">
+    <title>Homeworks</title>
+    <style>
+        .homework-thumbnail {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-top-left-radius: 1rem;
+            border-top-right-radius: 1rem;
+        }
+        .placeholder-thumbnail {
+            width: 100%;
+            height: 200px;
+            background-color: #e9ecef;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-top-left-radius: 1rem;
+            border-top-right-radius: 1rem;
+            color: #adb5bd;
+            font-size: 3rem;
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/layout :: navbar}"></div>
+
+    <main class="container py-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold m-0">Homework Assignments</h2>
+            
+            <!-- TEACHER: Add Homework Button -->
+            <button th:if="${user.role == 'TEACHER'}" type="button" class="btn btn-primary rounded-pill shadow-sm px-4" data-bs-toggle="modal" data-bs-target="#addHomeworkModal">
+                <i class="bi bi-plus-lg me-1"></i> Assign Homework
+            </button>
+        </div>
+        
+        <!-- Alerts for success/error messages -->
+        <div th:if="${message}" th:class="'alert alert-dismissible fade show ' + ${messageType}" role="alert">
+            <span th:text="${message}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <div th:if="${homeworks == null or homeworks.isEmpty()}" class="text-center py-5 bg-white rounded-4 shadow-sm">
+            <i class="bi bi-folder2-open text-muted" style="font-size: 4rem;"></i>
+            <h4 class="mt-3 text-muted">No homeworks assigned yet.</h4>
+        </div>
+
+        <div class="row g-4" th:if="${homeworks != null and !homeworks.isEmpty()}">
+            <!-- Iterate over homeworks -->
+            <div class="col-md-6 col-lg-4" th:each="hw : ${homeworks}">
+                <div class="card h-100 shadow-sm rounded-4 border-0">
+                    
+                    <!-- Thumbnail / Image -->
+                    <img th:if="${hw.imageUrl != null}" th:src="${hw.imageUrl}" class="homework-thumbnail" alt="Homework Image">
+                    <div th:if="${hw.imageUrl == null}" class="placeholder-thumbnail">
+                        <i class="bi bi-image"></i>
+                    </div>
+
+                    <div class="card-body p-4 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title fw-bold text-primary mb-0" th:text="${hw.title}">Title</h5>
+                            
+                            <!-- Due Date Badge Logic -->
+                            <span th:if="${hw.dueDate != null}" 
+                                  th:with="daysLeft=${T(java.time.temporal.ChronoUnit).DAYS.between(T(java.time.LocalDateTime).now(), hw.dueDate)}"
+                                  class="badge rounded-pill"
+                                  th:classappend="${daysLeft < 0 ? 'bg-danger' : (daysLeft <= 3 ? 'bg-warning text-dark' : 'bg-success')}"
+                                  th:text="${daysLeft < 0 ? 'Overdue' : (daysLeft == 0 ? 'Due Today' : daysLeft + ' days left')}">
+                                Badge
+                            </span>
+                        </div>
+                        
+                        <p class="card-text text-muted mb-4" th:text="${hw.description}">Description</p>
+                        
+                        <!-- Actions & Footer area pushing to bottom -->
+                        <div class="mt-auto border-top pt-3 d-flex justify-content-between align-items-center">
+                            <small class="text-muted"><i class="bi bi-calendar3 me-1"></i> <span th:text="${#temporals.format(hw.createdAt, 'dd MMM yyyy')}">Date</span></small>
+                            
+                            <!-- STUDENT: Mark as Done Button -->
+                            <div th:if="${user.role == 'STUDENT'}">
+                                <!-- Find submission status via a Thymeleaf variable. We pass submissionRepository to Model. -->
+                                <span th:with="sub=${submissionRepository.findByHomeworkAndStudent(hw.id, user.id)}">
+                                    <button class="btn btn-sm rounded-pill fw-medium btn-mark-done"
+                                            th:classappend="${sub != null and sub.status == 'SUBMITTED' ? 'btn-success' : 'btn-outline-primary'}"
+                                            th:attr="data-hw-id=${hw.id}"
+                                            onclick="toggleSubmission(this)">
+                                        <i class="bi" th:classappend="${sub != null and sub.status == 'SUBMITTED' ? 'bi-check-circle-fill' : 'bi-circle'}"></i>
+                                        <span class="btn-text" th:text="${sub != null and sub.status == 'SUBMITTED' ? 'Done' : 'Mark as Done'}"></span>
+                                    </button>
+                                </span>
+                            </div>
+                            
+                            <!-- TEACHER: View Submissions Count -->
+                            <div th:if="${user.role == 'TEACHER'}">
+                                <span class="badge bg-light text-dark border rounded-pill px-3 py-2">
+                                    <i class="bi bi-people-fill me-1 text-primary"></i>
+                                    <span th:text="${submissionRepository.countSubmissionsForHomework(hw.id)}">0</span> Submitted
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- TEACHER: Add Homework Modal -->
+    <div th:if="${user.role == 'TEACHER'}" class="modal fade" id="addHomeworkModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header border-bottom-0 pb-0">
+                    <h5 class="modal-title fw-bold">Assign New Homework</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form action="/homeworks" method="post" enctype="multipart/form-data">
+                    <div class="modal-body px-4 py-4">
+                        <div class="mb-3">
+                            <label class="form-label fw-medium text-muted small">Title</label>
+                            <input type="text" name="title" class="form-control rounded-3" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-medium text-muted small">Description</label>
+                            <textarea name="description" class="form-control rounded-3" rows="3" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-medium text-muted small">Reference Image (Optional)</label>
+                            <input type="file" name="image" class="form-control rounded-3" accept="image/*">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-medium text-muted small">Due Date</label>
+                            <input type="datetime-local" name="dueDate" class="form-control rounded-3" th:value="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd''T''HH:mm')}" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top-0 pt-0 px-4 pb-4">
+                        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4">Assign Homework</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+    
+    <!-- JavaScript for Student Submission Toggle -->
+    <script th:if="${user.role == 'STUDENT'}">
+        function toggleSubmission(button) {
+            const hwId = button.getAttribute('data-hw-id');
+            const icon = button.querySelector('i');
+            const text = button.querySelector('.btn-text');
+            
+            // Add a small spinning animation
+            icon.className = 'bi bi-arrow-repeat spin';
+            
+            fetch('/api/submissions/' + hwId, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    if (data.status === 'SUBMITTED') {
+                        button.classList.remove('btn-outline-primary');
+                        button.classList.add('btn-success');
+                        icon.className = 'bi bi-check-circle-fill me-1';
+                        text.textContent = 'Done';
+                    } else {
+                        button.classList.remove('btn-success');
+                        button.classList.add('btn-outline-primary');
+                        icon.className = 'bi bi-circle me-1';
+                        text.textContent = 'Mark as Done';
+                    }
+                } else {
+                    alert('Error updating submission: ' + data.message);
+                    icon.className = 'bi bi-circle me-1'; // Reset
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred.');
+                icon.className = 'bi bi-circle me-1'; // Reset
+            });
+        }
+    </script>
+    <style>
+        .spin { animation: spin 1s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+    </style>
+</body>
+</html>

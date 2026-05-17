@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Login - Math Tuition Hub')}">
+    <title>Login</title>
+</head>
+<body style="background-color: var(--bg-color);">
+    <div th:replace="~{fragments/layout :: navbar}"></div>
+
+    <main class="container py-5 d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+        <div class="card shadow-lg rounded-4 border-0 w-100" style="max-width: 900px; overflow: hidden;">
+            <div class="row g-0">
+                <!-- Image Side -->
+                <div class="col-md-6 d-none d-md-flex flex-column justify-content-center align-items-center text-white" style="background: linear-gradient(135deg, var(--primary-color) 0%, #3b82f6 100%); padding: 3rem;">
+                    <i class="bi bi-calculator-fill mb-4" style="font-size: 5rem;"></i>
+                    <h2 class="fw-bold mb-3">Welcome Back!</h2>
+                    <p class="text-center opacity-75">Log in to track your assignments, view announcements, and join classes.</p>
+                </div>
+                
+                <!-- Form Side -->
+                <div class="col-md-6 p-4 p-md-5 bg-white">
+                    <div class="text-center mb-4 d-md-none">
+                        <i class="bi bi-calculator-fill text-primary" style="font-size: 3rem;"></i>
+                        <h2 class="fw-bold mt-2">Welcome Back!</h2>
+                    </div>
+                    
+                    <h4 class="fw-bold mb-4 d-none d-md-block text-dark">Account Login</h4>
+
+                    <div th:if="${message}" th:class="'alert alert-dismissible fade show ' + ${messageType}" role="alert">
+                        <span th:text="${message}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+
+                    <form th:action="@{/login}" method="post">
+                        <div class="mb-4 form-floating">
+                            <input type="email" class="form-control rounded-3" id="loginEmail" name="email" placeholder="name@example.com" required>
+                            <label for="loginEmail" class="text-muted">Email address</label>
+                        </div>
+                        <div class="mb-4 form-floating">
+                            <input type="password" class="form-control rounded-3" id="loginPassword" name="password" placeholder="Password" required>
+                            <label for="loginPassword" class="text-muted">Password</label>
+                        </div>
+                        
+                        <div class="d-grid mb-4">
+                            <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-medium shadow-sm">
+                                <i class="bi bi-box-arrow-in-right me-2"></i> Log In
+                            </button>
+                        </div>
+                        
+                        <div class="text-center text-muted small">
+                            Don't have an account? <a href="/signup" class="text-primary fw-bold text-decoration-none">Sign Up Here</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

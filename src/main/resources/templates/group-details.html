@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Class - Math Tuition Hub')}">
+    <title>Manage Class</title>
+</head>
+<body style="background-color: var(--bg-color);">
+    <div th:replace="~{fragments/layout :: navbar}"></div>
+
+    <main class="container py-5">
+        <div class="mb-4">
+            <a href="/groups" class="text-decoration-none text-muted mb-2 d-inline-block">
+                <i class="bi bi-arrow-left me-1"></i> Back to Classes
+            </a>
+            <h2 class="fw-bold" th:text="${group.name}">Class Name</h2>
+            <p class="text-muted">Manage students in this class.</p>
+        </div>
+
+        <div th:if="${message}" th:class="'alert alert-dismissible fade show ' + ${messageType}" role="alert">
+            <span th:text="${message}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <div class="row g-4">
+            <!-- Add Student Section -->
+            <div class="col-lg-4" th:if="${user.role == 'TEACHER'}">
+                <div class="card border-0 shadow-sm rounded-4 sticky-top" style="top: 100px;">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-4">Add Student</h5>
+                        <form th:action="@{'/groups/' + ${group.id} + '/students'}" method="post">
+                            <div class="mb-3">
+                                <label for="studentId" class="form-label text-muted small fw-medium">Select Student</label>
+                                <select class="form-select rounded-3" id="studentId" name="studentId" required>
+                                    <option value="" selected disabled>Choose a student...</option>
+                                    <option th:each="student : ${allStudents}" th:value="${student.id}" th:text="${student.name + ' (' + student.email + ')'}"></option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 rounded-pill shadow-sm">
+                                <i class="bi bi-person-plus me-1"></i> Add to Class
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Student List Section -->
+            <div th:class="${user.role == 'TEACHER' ? 'col-lg-8' : 'col-lg-12'}">
+                <div class="card border-0 shadow-sm rounded-4">
+                    <div class="card-body p-0">
+                        <div class="p-4 border-bottom bg-light rounded-top-4">
+                            <h5 class="fw-bold mb-0">Enrolled Students</h5>
+                        </div>
+                        
+                        <div th:if="${groupStudents.empty}" class="p-5 text-center text-muted">
+                            <i class="bi bi-person-x fs-1 mb-2"></i>
+                            <p>No students enrolled in this class yet.</p>
+                        </div>
+
+                        <ul class="list-group list-group-flush rounded-bottom-4">
+                            <li class="list-group-item p-4 d-flex align-items-center" th:each="student : ${groupStudents}">
+                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3 shadow-sm" style="width: 40px; height: 40px; font-weight: bold;" th:text="${#strings.substring(student.name, 0, 1)}">
+                                    A
+                                </div>
+                                <div>
+                                    <h6 class="mb-0 fw-bold" th:text="${student.name}">Student Name</h6>
+                                    <small class="text-muted" th:text="${student.email}">student@email.com</small>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

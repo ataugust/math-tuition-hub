@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign Up - Math Tuition Hub')}">
+    <title>Sign Up</title>
+</head>
+<body style="background-color: var(--bg-color);">
+    <div th:replace="~{fragments/layout :: navbar}"></div>
+
+    <main class="container py-5 d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+        <div class="card shadow-lg rounded-4 border-0 w-100" style="max-width: 900px; overflow: hidden;">
+            <div class="row g-0 flex-row-reverse">
+                <!-- Image Side -->
+                <div class="col-md-6 d-none d-md-flex flex-column justify-content-center align-items-center text-white" style="background: linear-gradient(135deg, var(--accent-color) 0%, #10b981 100%); padding: 3rem;">
+                    <i class="bi bi-person-plus-fill mb-4" style="font-size: 5rem;"></i>
+                    <h2 class="fw-bold mb-3 text-center">Join the Hub</h2>
+                    <p class="text-center opacity-75">Sign up today to start mastering math with personalized tools and resources.</p>
+                </div>
+                
+                <!-- Form Side -->
+                <div class="col-md-6 p-4 p-md-5 bg-white">
+                    <div class="text-center mb-4 d-md-none">
+                        <i class="bi bi-person-plus-fill text-success" style="font-size: 3rem;"></i>
+                        <h2 class="fw-bold mt-2">Join the Hub</h2>
+                    </div>
+
+                    <h4 class="fw-bold mb-4 d-none d-md-block text-dark">Create an Account</h4>
+
+                    <div th:if="${message}" th:class="'alert alert-dismissible fade show ' + ${messageType}" role="alert">
+                        <span th:text="${message}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+
+                    <form th:action="@{/signup}" method="post">
+                        <div class="mb-3 form-floating">
+                            <input type="text" class="form-control rounded-3" id="signupName" name="name" placeholder="John Doe" required>
+                            <label for="signupName" class="text-muted">Full Name</label>
+                        </div>
+                        <div class="mb-3 form-floating">
+                            <input type="email" class="form-control rounded-3" id="signupEmail" name="email" placeholder="name@example.com" required>
+                            <label for="signupEmail" class="text-muted">Email address</label>
+                        </div>
+                        <div class="mb-3 form-floating">
+                            <input type="password" class="form-control rounded-3" id="signupPassword" name="password" placeholder="Password" required>
+                            <label for="signupPassword" class="text-muted">Password</label>
+                        </div>
+                        <div class="mb-4">
+                            <label for="signupRole" class="form-label text-muted small ms-2 fw-medium">I am a...</label>
+                            <select class="form-select form-select-lg rounded-3 fs-6" id="signupRole" name="role" required>
+                                <option value="" selected disabled>Select your role</option>
+                                <option value="STUDENT">Student</option>
+                                <option value="TEACHER">Teacher</option>
+                            </select>
+                        </div>
+                        
+                        <div class="d-grid mb-4">
+                            <button type="submit" class="btn btn-accent btn-lg rounded-pill fw-medium shadow-sm">
+                                <i class="bi bi-person-plus me-2"></i> Sign Up
+                            </button>
+                        </div>
+                        
+                        <div class="text-center text-muted small">
+                            Already have an account? <a href="/login" class="text-accent fw-bold text-decoration-none" style="color: var(--accent-color);">Log In Here</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

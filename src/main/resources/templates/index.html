@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Welcome - Math Tuition Hub')}">
+    <title>Math Tuition Hub</title>
+</head>
+<body>
+    <div th:replace="~{fragments/layout :: navbar}"></div>
+
+    <main class="d-flex flex-column justify-content-center align-items-center" style="min-height: 80vh; background: linear-gradient(135deg, var(--bg-color) 0%, #e2e8f0 100%);">
+        <div class="container text-center py-5">
+            <div class="row justify-content-center">
+                <div class="col-md-10 col-lg-8">
+                    <div class="mb-4">
+                        <i class="bi bi-calculator text-primary" style="font-size: 5rem;"></i>
+                    </div>
+                    <h1 class="display-3 fw-bold text-dark mb-4">Master Math With Us</h1>
+                    <p class="lead text-muted mb-5 px-md-5">
+                        Math Tuition Hub is your all-in-one platform to connect with top-tier educators, track your assignments, and leverage upcoming AI tools to ace your exams.
+                    </p>
+                    
+                    <div class="d-flex justify-content-center gap-3" th:if="${session.loggedInUser == null}">
+                        <a href="/login" class="btn btn-primary btn-lg rounded-pill px-5 py-3 shadow-sm fw-medium">
+                            <i class="bi bi-box-arrow-in-right me-2"></i> Log In
+                        </a>
+                        <a href="/signup" class="btn btn-outline-primary btn-lg rounded-pill px-5 py-3 shadow-sm fw-medium bg-white">
+                            <i class="bi bi-person-plus me-2"></i> Sign Up
+                        </a>
+                    </div>
+                    
+                    <div class="d-flex justify-content-center gap-3" th:if="${session.loggedInUser != null}">
+                        <a href="/dashboard" class="btn btn-primary btn-lg rounded-pill px-5 py-3 shadow-sm fw-medium">
+                            <i class="bi bi-speedometer2 me-2"></i> Go to Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4 mt-5 pt-5 text-start">
+                <div class="col-md-4">
+                    <div class="card h-100 border-0 rounded-4 shadow-sm p-4 text-center">
+                        <i class="bi bi-megaphone fs-1 text-primary mb-3"></i>
+                        <h4 class="fw-bold">Stay Updated</h4>
+                        <p class="text-muted">Get instant access to announcements, class schedules, and Zoom/Google Meet links directly from your teachers.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 border-0 rounded-4 shadow-sm p-4 text-center">
+                        <i class="bi bi-journal-check fs-1 text-success mb-3"></i>
+                        <h4 class="fw-bold">Track Homework</h4>
+                        <p class="text-muted">Easily view upcoming assignments, download resources, and mark them as done to stay on top of your studies.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 border-0 rounded-4 shadow-sm p-4 text-center">
+                        <i class="bi bi-robot fs-1 text-warning mb-3"></i>
+                        <h4 class="fw-bold">AI Tutor (Beta)</h4>
+                        <p class="text-muted">Coming soon: Practice with our personalized AI tutor that helps you solve complex math problems step-by-step.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

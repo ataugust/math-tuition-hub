@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('New Announcement - Math Tuition Hub')}">
+    <title>New Announcement</title>
+</head>
+<body style="background-color: var(--bg-color);">
+    <div th:replace="~{fragments/layout :: navbar}"></div>
+
+    <main class="container py-5 d-flex justify-content-center">
+        <div class="card shadow-sm rounded-4 border-0 w-100" style="max-width: 800px;">
+            <div class="card-header bg-primary text-white p-4 rounded-top-4 border-0">
+                <h4 class="mb-0 fw-bold"><i class="bi bi-megaphone-fill me-2"></i>Post New Announcement</h4>
+            </div>
+            <div class="card-body p-4 p-md-5">
+                <form th:action="@{/announcements}" method="post">
+                    
+                    <div class="mb-4">
+                        <label for="groupId" class="form-label text-muted small fw-medium">Select Class / Group</label>
+                        <select class="form-select rounded-3 border-light-subtle shadow-sm p-3" id="groupId" name="groupId" required>
+                            <option value="" selected disabled>Choose a class...</option>
+                            <option th:each="group : ${groups}" th:value="${group.id}" th:text="${group.name}"></option>
+                        </select>
+                        <div th:if="${#lists.isEmpty(groups)}" class="form-text text-danger mt-2">
+                            <i class="bi bi-exclamation-triangle me-1"></i> You must create a Class before you can post announcements.
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="title" class="form-label text-muted small fw-medium">Title</label>
+                        <input type="text" class="form-control rounded-3 p-3 shadow-sm border-light-subtle" id="title" name="title" placeholder="e.g. Next Week's Schedule" required>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="content" class="form-label text-muted small fw-medium">Message Content</label>
+                        <textarea class="form-control rounded-3 p-3 shadow-sm border-light-subtle" id="content" name="content" rows="6" placeholder="Type your announcement here... You can paste Zoom/Meet links and they will automatically become clickable!" required></textarea>
+                    </div>
+                    
+                    <div class="d-flex gap-3 justify-content-end mt-5 pt-3 border-top">
+                        <a href="/announcements" class="btn btn-light rounded-pill px-4">Cancel</a>
+                        <button type="submit" class="btn btn-primary rounded-pill px-5 shadow-sm fw-medium" th:disabled="${#lists.isEmpty(groups)}">
+                            <i class="bi bi-send-fill me-1"></i> Post Announcement
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

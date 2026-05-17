@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard - Math Tuition Hub')}">
+    <title>Dashboard</title>
+</head>
+<body>
+    <div th:replace="~{fragments/layout :: navbar}"></div>
+
+    <main class="container py-5">
+        <div class="row mb-4">
+            <div class="col">
+                <h2 class="fw-bold">Welcome back, <span th:text="${user.name}">User</span>! 👋</h2>
+                <p class="text-muted">Here's what's happening today.</p>
+            </div>
+        </div>
+
+        <!-- TEACHER DASHBOARD -->
+        <div th:if="${user.role == 'TEACHER'}">
+            <div class="row g-4 mb-5">
+                <div class="col-md-4">
+                    <div class="card bg-primary text-white h-100 shadow-sm rounded-4 border-0">
+                        <div class="card-body d-flex flex-column justify-content-center align-items-center text-center py-4">
+                            <i class="bi bi-people fs-1 mb-2"></i>
+                            <h3 class="display-4 fw-bold mb-0" th:text="${totalStudents}">0</h3>
+                            <p class="fs-5 mb-0">Total Students</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-white h-100 shadow-sm rounded-4 border-0" style="background-color: var(--accent-color);">
+                        <div class="card-body d-flex flex-column justify-content-center align-items-center text-center py-4">
+                            <i class="bi bi-journal-text fs-1 mb-2"></i>
+                            <h3 class="display-4 fw-bold mb-0" th:text="${totalHomeworks}">0</h3>
+                            <p class="fs-5 mb-0">Total Homeworks</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-info text-white h-100 shadow-sm rounded-4 border-0">
+                        <div class="card-body d-flex flex-column justify-content-center align-items-center text-center py-4">
+                            <i class="bi bi-megaphone fs-1 mb-2"></i>
+                            <h3 class="display-4 fw-bold mb-0" th:text="${totalAnnouncements}">0</h3>
+                            <p class="fs-5 mb-0">Announcements Posted</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-12">
+                    <div class="card shadow-sm rounded-4 border-0">
+                        <div class="card-header bg-white border-bottom-0 pt-4 pb-0 px-4">
+                            <h5 class="fw-bold"><i class="bi bi-clock-history me-2 text-primary"></i>Recent Submissions</h5>
+                        </div>
+                        <div class="card-body px-4 pb-4">
+                            <div th:if="${recentSubmissions == null or recentSubmissions.isEmpty()}" class="text-muted text-center py-3">
+                                No recent submissions.
+                            </div>
+                            <ul class="list-group list-group-flush" th:if="${recentSubmissions != null and !recentSubmissions.isEmpty()}">
+                                <li class="list-group-item d-flex justify-content-between align-items-center px-0" th:each="sub : ${recentSubmissions}">
+                                    <div>
+                                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                        <span class="fw-medium">Homework #<span th:text="${sub.homeworkId}">1</span></span> completed by Student #<span th:text="${sub.studentId}">1</span>
+                                    </div>
+                                    <span class="badge bg-light text-dark rounded-pill border" th:text="${#temporals.format(sub.submittedAt, 'dd MMM yyyy HH:mm')}">Date</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STUDENT DASHBOARD -->
+        <div th:if="${user.role == 'STUDENT'}">
+            <div class="row mb-5">
+                <div class="col-12">
+                    <div class="card bg-success text-white shadow-sm rounded-4 border-0">
+                        <div class="card-body d-flex justify-content-between align-items-center px-4 py-3">
+                            <div>
+                                <h4 class="mb-0 fw-bold">Completed Assignments</h4>
+                                <p class="mb-0 opacity-75">Keep up the great work!</p>
+                            </div>
+                            <div class="display-5 fw-bold bg-white text-success rounded-circle d-flex justify-content-center align-items-center shadow-sm" style="width: 80px; height: 80px;">
+                                <span th:text="${completedSubmissions}">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card shadow-sm rounded-4 border-0 h-100">
+                        <div class="card-header bg-white border-bottom-0 pt-4 pb-0 px-4 d-flex justify-content-between align-items-center">
+                            <h5 class="fw-bold m-0"><i class="bi bi-calendar-event me-2 text-primary"></i>Upcoming Homework</h5>
+                            <a href="/homeworks" class="btn btn-sm btn-outline-primary rounded-pill px-3">View All</a>
+                        </div>
+                        <div class="card-body px-4 pb-4">
+                            <div th:if="${upcomingHomeworks == null or upcomingHomeworks.isEmpty()}" class="text-muted text-center py-4">
+                                <i class="bi bi-cup-hot fs-1 d-block mb-2 text-black-50"></i>
+                                You're all caught up!
+                            </div>
+                            <ul class="list-group list-group-flush" th:if="${upcomingHomeworks != null and !upcomingHomeworks.isEmpty()}">
+                                <li class="list-group-item px-0 py-3 border-bottom" th:each="hw : ${upcomingHomeworks}">
+                                    <div class="d-flex w-100 justify-content-between align-items-center">
+                                        <h6 class="mb-1 fw-bold text-truncate w-75" th:text="${hw.title}">Homework Title</h6>
+                                        <small class="text-danger fw-bold"><i class="bi bi-alarm me-1"></i>Due Soon</small>
+                                    </div>
+                                    <p class="mb-1 text-muted small text-truncate" th:text="${hw.description}">Description...</p>
+                                    <a th:href="@{/homeworks}" class="text-decoration-none small fw-medium">Start Assignment <i class="bi bi-arrow-right"></i></a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card shadow-sm rounded-4 border-0 h-100">
+                        <div class="card-header bg-white border-bottom-0 pt-4 pb-0 px-4 d-flex justify-content-between align-items-center">
+                            <h5 class="fw-bold m-0"><i class="bi bi-bell-fill me-2 text-warning"></i>Recent Announcements</h5>
+                            <a href="/announcements" class="btn btn-sm btn-outline-warning rounded-pill px-3">View All</a>
+                        </div>
+                        <div class="card-body px-4 pb-4">
+                            <div th:if="${recentAnnouncements == null or recentAnnouncements.isEmpty()}" class="text-muted text-center py-4">
+                                No new announcements.
+                            </div>
+                            <div class="list-group list-group-flush" th:if="${recentAnnouncements != null and !recentAnnouncements.isEmpty()}">
+                                <div class="list-group-item px-0 py-3 border-bottom" th:each="ann : ${recentAnnouncements}">
+                                    <h6 class="mb-1 fw-bold" th:text="${ann.title}">Announcement Title</h6>
+                                    <p class="mb-1 text-muted small text-truncate" th:text="${ann.content}">Content...</p>
+                                    <small class="text-primary fw-medium" th:text="${#temporals.format(ann.createdAt, 'dd MMM yyyy')}">Date</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>
